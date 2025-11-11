@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate API Key</title>
+    <style>
+        /* (Semua CSS tema gelap Anda tetap di sini...) */
+        :root {
+            --primary-color: #bb86fc;
+            --primary-hover: #9c27b0;
+            --background-dark: #121212;
+            --surface-dark: #1e1e1e;
+            --text-light: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --border-dark: #570085;
+            --input-bg-dark: #2c2c2c;
+            --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --border-radius: 8px;
+            --error-color: #cf6679;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--surface-dark);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-dark);
+        }
+        .form-container h2 { margin-bottom: 0.5rem; color: var(--text-light); }
+        .form-container p { margin-bottom: 2rem; color: var(--text-secondary); font-size: 0.9rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-light); }
+        .form-group input[type="text"],
+        .form-group input[type="date"] {
+            width: 100%; padding: 0.75rem 1rem; font-size: 1rem;
+            border: 1px solid var(--border-dark); border-radius: var(--border-radius);
+            background-color: var(--input-bg-dark); color: var(--text-light);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input[type="text"]:focus,
+        .form-group input[type="date"]:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(187, 134, 252, 0.2);
+        }
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+        .checkbox-group label {
+            display: flex; align-items: center; font-weight: 500; cursor: pointer;
+            padding: 0.75rem; border: 1px solid var(--border-dark);
+            border-radius: var(--border-radius); transition: background-color 0.2s, border-color 0.2s;
+            color: var(--text-light);
+        }
+        .checkbox-group label:hover { background-color: #2a2a2a; }
+        .checkbox-group input[type="checkbox"] { margin-right: 0.75rem; transform: scale(1.2); accent-color: var(--primary-color); }
+        .btn-submit {
+            width: 100%; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 600;
+            color: var(--background-dark); background-color: var(--primary-color);
+            border: none; border-radius: var(--border-radius); cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-submit:hover { background-color: var(--primary-hover); }
+        .btn-submit:active { transform: scale(0.99); }
+        .result-area {
+            margin-top: 2rem; padding: 1.5rem; background-color: var(--input-bg-dark);
+            border-radius: var(--border-radius); border: 1px solid var(--border-dark);
+            display: none;
+        }
+        .result-area h3 { margin-bottom: 0.5rem; color: var(--text-light); }
+        .result-area p { font-size: 0.85rem; margin-bottom: 1rem; color: var(--error-color); font-weight: 500; }
+        .key-display { display: flex; gap: 0.5rem; }
+        .key-display input[type="text"] {
+            flex-grow: 1; font-family: "Courier New", Courier, monospace; font-weight: 600;
+            background-color: #3a3a3a; border: 1px solid var(--border-dark);
+            padding: 0.75rem 1rem; border-radius: var(--border-radius);
+            color: var(--primary-color);
+        }
+        .key-display button {
+            padding: 0 1.5rem; font-size: 0.9rem; font-weight: 600;
+            color: var(--primary-color); background-color: transparent;
+            border: 1px solid var(--primary-color); border-radius: var(--border-radius);
+            cursor: pointer; transition: background-color 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+        .key-display button:hover { background-color: var(--primary-color); color: var(--background-dark); }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>Generate API Key Baru</h2>
+        <p>Buat kunci baru untuk aplikasi atau layanan Anda. Kunci ini hanya akan ditampilkan sekali.</p>
+        
+        <form id="apiKeyForm">
+            <div class="form-group">
+                <label for="keyName">Nama Kunci (Aplikasi)</label>
+                <input type="text" id="keyName" name="keyName" placeholder="Cth: Aplikasi Analitik Saya" required>
+            </div>
+            <div class="form-group">
+                <label>Izin (Scopes)</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="scope" value="read"> Baca (Read)</label>
+                    <label><input type="checkbox" name="scope" value="write"> Tulis (Write)</label>
+                    <label><input type="checkbox" name="scope" value="admin"> Admin</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="expiration">Tanggal Kedaluwarsa (Opsional)</label>
+                <input type="date" id="expiration" name="expiration">
+            </div>
+            <button type="submit" class="btn-submit">Generate Kunci</button>
+        </form>
+        
+        <div id="resultArea" class="result-area">
+            <h3>Kunci API Anda Telah Dibuat:</h3>
+            <p>Harap simpan kunci ini di tempat yang aman. Anda tidak akan dapat melihatnya lagi setelah menutup halaman ini.</p>
+            <div class="key-display">
+                <input type="text" id="generatedKey" readonly>
+                <button id="copyButton">Salin</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // *** INI ADALAH SCRIPT YANG BENAR UNTUK MENGAMBIL DATA DARI SERVER ***
+
+        document.getElementById('apiKeyForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const resultArea = document.getElementById('resultArea');
+            const keyInput = document.getElementById('generatedKey');
+            
+            try {
+                // 1. Panggil API backend Anda di index.js
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Gagal terhubung ke server');
+                }
+
+                // 2. Ambil data JSON dari respons
+                const data = await response.json();
+
+                if (data.success && data.apiKey) {
+                    // 3. Tampilkan kunci asli dari server
+                    keyInput.value = data.apiKey;
+                    resultArea.style.display = 'block';
+                } else {
+                    keyInput.value = 'Gagal men-generate kunci.';
+                    resultArea.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error('Terjadi error:', error);
+                keyInput.value = 'Error: ' + error.message;
+                resultArea.style.display = 'block';
+            }
+        });
+
+        // Fungsi "Salin" (tetap sama)
+        document.getElementById('copyButton').addEventListener('click', function() {
+            const keyInput = document.getElementById('generatedKey');
+            const copyButton = this;
+            navigator.clipboard.writeText(keyInput.value).then(function() {
+                copyButton.textContent = 'Disalin!';
+                copyButton.disabled = true;
+                setTimeout(function() {
+                    copyButton.textContent = 'Salin';
+                    copyButton.disabled = false;
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Gagal menyalin teks: ', err);
+            });
+        });
+    </script>
+
+</body>
+</html>
